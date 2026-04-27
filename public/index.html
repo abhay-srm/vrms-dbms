@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Vehicle Rental Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:       #fdf6ee;
+    --surface:  #fff9f2;
+    --border:   #e8d8c4;
+    --accent:   #c0622a;
+    --accent2:  #e8a87c;
+    --text:     #2d1f13;
+    --muted:    #8a6f58;
+    --success:  #4a7c59;
+    --danger:   #b03a2e;
+    --shadow:   0 2px 12px rgba(100,60,20,.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ─────────────────────────────────────────────────────────── */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 230px;
+    flex-shrink: 0;
+    background: #3b2010;
+    color: #f5e8d8;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid #5a3520;
+  }
+  .sidebar-header h1 {
+    font-family: 'Lora', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #fde8cc;
+  }
+  .sidebar-header p {
+    font-size: .72rem;
+    color: #b89070;
+    margin-top: 3px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  .sidebar-section {
+    padding: 14px 12px 6px;
+    font-size: .65rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: #9a7060;
+    font-weight: 600;
+  }
+
+  .nav-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 9px 20px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: .88rem;
+    color: #d4b89a;
+    cursor: pointer;
+    border-radius: 0;
+    transition: background .15s, color .15s;
+  }
+  .nav-btn:hover { background: #4e2a14; color: #fde8cc; }
+  .nav-btn.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+  /* ── Main ────────────────────────────────────────────────────────────── */
+  .main {
+    flex: 1;
+    padding: 32px 36px;
+    overflow: auto;
+  }
+
+  .page-title {
+    font-family: 'Lora', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .page-subtitle { font-size: .88rem; color: var(--muted); margin-bottom: 24px; }
+
+  /* ── Cards / Panels ──────────────────────────────────────────────────── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .panel-title {
+    font-family: 'Lora', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ── Toolbar ─────────────────────────────────────────────────────────── */
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .toolbar input[type=text] {
+    flex: 1;
+    min-width: 180px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    font-family: inherit;
+    font-size: .88rem;
+    color: var(--text);
+    outline: none;
+  }
+  .toolbar input[type=text]:focus { border-color: var(--accent2); }
+
+  .btn {
+    padding: 7px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: .85rem;
+    font-weight: 600;
+    transition: opacity .15s, transform .1s;
+  }
+  .btn:hover { opacity: .88; }
+  .btn:active { transform: scale(.97); }
+  .btn-primary  { background: var(--accent);  color: #fff; }
+  .btn-success  { background: var(--success); color: #fff; }
+  .btn-danger   { background: var(--danger);  color: #fff; }
+  .btn-muted    { background: var(--border);  color: var(--text); }
+
+  /* ── Table ───────────────────────────────────────────────────────────── */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .84rem;
+  }
+  thead th {
+    background: #f0e2d0;
+    padding: 9px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .12s; }
+  tbody tr:hover { background: #fdf0e4; }
+  tbody td { padding: 8px 12px; color: var(--text); }
+  tbody tr:last-child { border-bottom: none; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: .72rem;
+    font-weight: 600;
+  }
+  .badge-green  { background: #d6f0e0; color: #2e6b48; }
+  .badge-amber  { background: #fef3d0; color: #7a5c00; }
+  .badge-red    { background: #fde0de; color: #8b2020; }
+  .badge-grey   { background: #ede8e2; color: var(--muted); }
+
+  .action-btns { display: flex; gap: 6px; }
+  .icon-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 8px;
+    cursor: pointer;
+    font-size: .78rem;
+    color: var(--muted);
+    transition: all .15s;
+  }
+  .icon-btn:hover { border-color: var(--accent2); color: var(--accent); }
+  .icon-btn.del:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* ── Modal ───────────────────────────────────────────────────────────── */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(30,10,0,.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 28px 32px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 40px rgba(80,30,0,.25);
+  }
+  .modal h2 {
+    font-family: 'Lora', serif;
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+    color: var(--accent);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+    margin-bottom: 20px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.full { grid-column: 1/-1; }
+  .form-group label { font-size: .78rem; font-weight: 600; color: var(--muted); }
+  .form-group input, .form-group select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: .87rem;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--accent2); }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+  /* ── Toast ───────────────────────────────────────────────────────────── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: .87rem;
+    font-weight: 600;
+    color: #fff;
+    z-index: 200;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all .3s ease;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.ok  { background: var(--success); }
+  .toast.err { background: var(--danger); }
+
+  /* ── Dashboard stats ─────────────────────────────────────────────────── */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(170px,1fr)); gap: 14px; margin-bottom: 22px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .stat-val { font-family: 'Lora', serif; font-size: 2rem; font-weight: 600; color: var(--accent); }
+  .stat-label { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+
+  .empty { color: var(--muted); font-style: italic; text-align: center; padding: 28px; }
+
+  /* ── Views tab ───────────────────────────────────────────────────────── */
+  .tab-row { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 7px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-family: inherit;
+    font-size: .84rem;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all .15s;
+  }
+  .tab-btn:hover { border-color: var(--accent2); color: var(--accent); }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
+  <nav class="sidebar">
+    <div class="sidebar-header">
+      <h1>Vehicle Rental<br>Management System</h1>
+      <p>21CSC205P · DBMS</p>
+    </div>
+
+    <div class="sidebar-section">Overview</div>
+    <button class="nav-btn active" onclick="showPage('dashboard')">Dashboard</button>
+
+    <div class="sidebar-section">Core Tables</div>
+    <button class="nav-btn" onclick="showTablePage('customer','customer_id')">Customers</button>
+    <button class="nav-btn" onclick="showTablePage('vehicle','vehicle_id')">Vehicles</button>
+    <button class="nav-btn" onclick="showTablePage('vehicle_model','model_id')">Vehicle Models</button>
+    <button class="nav-btn" onclick="showTablePage('vehicle_status','status_id')">Vehicle Status</button>
+    <button class="nav-btn" onclick="showTablePage('rental_booking','booking_id')">Bookings</button>
+    <button class="nav-btn" onclick="showTablePage('payment','payment_id')">Payments</button>
+    <button class="nav-btn" onclick="showTablePage('invoice','invoice_id')">Invoices</button>
+    <button class="nav-btn" onclick="showTablePage('pricing_plan','plan_id')">Pricing Plans</button>
+
+    <div class="sidebar-section">Staff & Maintenance</div>
+    <button class="nav-btn" onclick="showTablePage('staff','staff_id')">Staff</button>
+    <button class="nav-btn" onclick="showTablePage('license','license_id')">Licenses</button>
+    <button class="nav-btn" onclick="showTablePage('inspection','inspection_id')">Inspections</button>
+    <button class="nav-btn" onclick="showTablePage('damage_report','report_id')">Damage Reports</button>
+    <button class="nav-btn" onclick="showTablePage('repair','repair_id')">Repairs</button>
+    <button class="nav-btn" onclick="showTablePage('maintenance','maintenance_id')">Maintenance</button>
+
+    <div class="sidebar-section">Views</div>
+    <button class="nav-btn" onclick="showPage('views')">DB Views</button>
+  </nav>
+
+  <!-- ── Main ─────────────────────────────────────────────────────────── -->
+  <main class="main" id="main">
+    <!-- content injected by JS -->
+  </main>
+</div>
+
+<!-- ── Modal ──────────────────────────────────────────────────────────── -->
+<div class="overlay" id="modal-overlay">
+  <div class="modal" id="modal-box">
+    <h2 id="modal-title">Add Record</h2>
+    <div class="form-grid" id="modal-form"></div>
+    <div class="modal-footer">
+      <button class="btn btn-muted" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ──────────────────────────────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:3000/api';
+
+// ── State ─────────────────────────────────────────────────────────────────
+let currentTable = null;
+let currentPK    = null;
+let allRows      = [];
+let modalMode    = 'add'; // 'add' | 'edit'
+let editingId    = null;
+let editingFields = [];
+
+// ── Toast ─────────────────────────────────────────────────────────────────
+function toast(msg, ok=true) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${ok?'ok':'err'} show`;
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── Fetch helpers ─────────────────────────────────────────────────────────
+async function apiFetch(url, opts={}) {
+  const res = await fetch(url, {
+    headers: {'Content-Type':'application/json'},
+    ...opts
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────
+function setActiveNav(label) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    if (b.textContent.trim() === label) b.classList.add('active');
+  });
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────
+async function showPage(page) {
+  if (page === 'dashboard') {
+    setActiveNav('Dashboard');
+    renderDashboard();
+  } else if (page === 'views') {
+    setActiveNav('DB Views');
+    renderViewsPage();
+  }
+}
+
+async function renderDashboard() {
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <div class="page-title">Dashboard</div>
+    <div class="page-subtitle">Vehicle Rental Management System — overview</div>
+    <div class="stat-grid" id="stat-grid">
+      <div class="stat-card"><div class="stat-val">…</div><div class="stat-label">Loading</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Recent Bookings</div>
+      <div id="recent-bookings"><div class="empty">Loading…</div></div>
+    </div>
+  `;
+
+  // Load stats
+  try {
+    const [customers, vehicles, bookings, payments] = await Promise.all([
+      apiFetch(`${API}/customer`),
+      apiFetch(`${API}/vehicle`),
+      apiFetch(`${API}/rental_booking`),
+      apiFetch(`${API}/payment`)
+    ]);
+
+    const available = vehicles.filter(v => v.status_id === 301).length;
+    const ongoing   = bookings.filter(b => b.booking_status === 'Ongoing').length;
+    const revenue   = payments.filter(p => p.payment_status === 'Successful' || p.payment_status === 'Paid')
+                              .reduce((s,p) => s + parseFloat(p.amount||0), 0);
+
+    document.getElementById('stat-grid').innerHTML = `
+      <div class="stat-card"><div class="stat-val">${customers.length}</div><div class="stat-label">Customers</div></div>
+      <div class="stat-card"><div class="stat-val">${vehicles.length}</div><div class="stat-label">Total Vehicles</div></div>
+      <div class="stat-card"><div class="stat-val">${available}</div><div class="stat-label">Available Now</div></div>
+      <div class="stat-card"><div class="stat-val">${ongoing}</div><div class="stat-label">Active Rentals</div></div>
+      <div class="stat-card"><div class="stat-val">₹${revenue.toLocaleString()}</div><div class="stat-label">Revenue Collected</div></div>
+      <div class="stat-card"><div class="stat-val">${bookings.length}</div><div class="stat-label">Total Bookings</div></div>
+    `;
+
+    const recent = bookings.slice(-8).reverse();
+    document.getElementById('recent-bookings').innerHTML = renderTableHTML(recent, 'booking_id');
+  } catch(e) {
+    document.getElementById('stat-grid').innerHTML = `<p class="empty">${e.message}</p>`;
+  }
+}
+
+// ── Table Page ────────────────────────────────────────────────────────────
+async function showTablePage(table, pk) {
+  currentTable = table;
+  currentPK    = pk;
+
+  const label = document.querySelector(`.nav-btn[onclick*="${table}"]`)?.textContent.trim() || table;
+  setActiveNav(label);
+
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <div class="page-title">${label}</div>
+    <div class="page-subtitle">Table: <code>${table}</code> · Primary key: <code>${pk}</code></div>
+    <div class="panel">
+      <div class="toolbar">
+        <input type="text" id="search-box" placeholder="Search…" oninput="filterTable(this.value)"/>
+        <button class="btn btn-primary" onclick="openAddModal()">+ Add Row</button>
+        <button class="btn btn-muted"   onclick="loadTable()">↺ Refresh</button>
+      </div>
+      <div class="table-wrap" id="table-wrap"><div class="empty">Loading…</div></div>
+    </div>
+  `;
+  loadTable();
+}
+
+async function loadTable() {
+  try {
+    allRows = await apiFetch(`${API}/${currentTable}`);
+    renderCurrentTable();
+  } catch(e) {
+    document.getElementById('table-wrap').innerHTML = `<p class="empty" style="color:var(--danger)">${e.message}</p>`;
+  }
+}
+
+function renderCurrentTable() {
+  const q = document.getElementById('search-box')?.value || '';
+  filterTable(q);
+}
+
+function filterTable(q) {
+  const lower = q.toLowerCase();
+  const filtered = allRows.filter(row =>
+    Object.values(row).some(v => String(v).toLowerCase().includes(lower))
+  );
+  document.getElementById('table-wrap').innerHTML =
+    filtered.length ? renderTableHTML(filtered, currentPK, true) : '<div class="empty">No records found.</div>';
+}
+
+// clean date: "2024-03-05T18:30:00.000Z" → "2024-03-05"
+function fmtVal(val) {
+  if (val === null || val === undefined) return null;
+  const s = String(val);
+  if (/^\d{4}-\d{2}-\d{2}T/.test(s)) return s.slice(0, 10);
+  return val;
+}
+function inputVal(val) {
+  if (val === null || val === undefined) return '';
+  const s = String(val);
+  if (/^\d{4}-\d{2}-\d{2}T/.test(s)) return s.slice(0, 10);
+  return s;
+}
+function isDateField(key) {
+  return /date|_at|hired/.test(key.toLowerCase());
+}
+
+function renderTableHTML(rows, pk, actions=false) {
+  if (!rows.length) return '<div class="empty">No records.</div>';
+  const cols = Object.keys(rows[0]);
+  const head = cols.map(c => `<th>${c}</th>`).join('');
+  const body = rows.map(row => {
+    const cells = cols.map(c => {
+      let val = fmtVal(row[c]);
+      if (val === null || val === undefined) return `<td><span style="color:var(--muted)">—</span></td>`;
+      const lc = String(val).toLowerCase();
+      if (lc === 'completed' || lc === 'available' || lc === 'paid' || lc === 'successful')
+        return `<td><span class="badge badge-green">${val}</span></td>`;
+      if (lc === 'ongoing' || lc === 'pending')
+        return `<td><span class="badge badge-amber">${val}</span></td>`;
+      if (lc === 'cancelled' || lc === 'rented' || lc === 'maintenance')
+        return `<td><span class="badge badge-red">${val}</span></td>`;
+      return `<td>${val}</td>`;
+    }).join('');
+    const actCell = actions ? `<td><div class="action-btns">
+      <button class="icon-btn" onclick='openEditModal(${JSON.stringify(row)})'>Edit</button>
+      <button class="icon-btn del" onclick="deleteRow('${row[pk]}')">Delete</button>
+    </div></td>` : '';
+    return `<tr>${cells}${actCell}</tr>`;
+  }).join('');
+  const actHead = actions ? '<th>Actions</th>' : '';
+  return `<table><thead><tr>${head}${actHead}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+// ── Delete ────────────────────────────────────────────────────────────────
+async function deleteRow(id) {
+  if (!confirm('Delete this record?')) return;
+  try {
+    await apiFetch(`${API}/${currentTable}/${id}?pk=${currentPK}`, { method:'DELETE' });
+    toast('Record deleted.');
+    loadTable();
+  } catch(e) { toast(e.message, false); }
+}
+
+// ── Modal ─────────────────────────────────────────────────────────────────
+function getFields() {
+  if (!allRows.length) return [];
+  return Object.keys(allRows[0]);
+}
+
+function openAddModal() {
+  modalMode = 'add'; editingId = null;
+  const fields = getFields();
+  editingFields = fields;
+  document.getElementById('modal-title').textContent = `Add — ${currentTable}`;
+  document.getElementById('modal-form').innerHTML = fields.map(f =>
+    `<div class="form-group ${fields.length<4?'full':''}">
+       <label>${f}</label>
+       <input type="text" id="field_${f}" placeholder="${f}"/>
+     </div>`
+  ).join('');
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function openEditModal(row) {
+  modalMode = 'edit'; editingId = row[currentPK];
+  const fields = Object.keys(row);
+  editingFields = fields;
+  document.getElementById('modal-title').textContent = `Edit — ${currentTable}`;
+  document.getElementById('modal-form').innerHTML = fields.map(f => {
+    const isPK = f === currentPK;
+    const isDate = isDateField(f);
+    const v = inputVal(row[f]);
+    if (isPK) {
+      return `<div class="form-group ${fields.length<4?'full':''}">
+        <label>${f} <span style="color:var(--muted);font-weight:400">(ID — locked)</span></label>
+        <input type="text" id="field_${f}" value="${v}" disabled style="opacity:.5;cursor:not-allowed"/>
+      </div>`;
+    }
+    return `<div class="form-group ${fields.length<4?'full':''}">
+      <label>${f}</label>
+      <input type="${isDate?'date':'text'}" id="field_${f}" value="${v}"/>
+    </div>`;
+  }).join('');
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+async function submitModal() {
+  const data = {};
+  editingFields.forEach(f => {
+    if (f === currentPK) return; // never send PK in body
+    const el = document.getElementById(`field_${f}`);
+    if (!el || el.disabled) return;
+    const val = el.value;
+    data[f] = val === '' ? null : val;
+  });
+  try {
+    if (modalMode === 'add') {
+      await apiFetch(`${API}/${currentTable}`, { method:'POST', body:JSON.stringify(data) });
+      toast('Record added.');
+    } else {
+      await apiFetch(`${API}/${currentTable}/${editingId}?pk=${currentPK}`, { method:'PUT', body:JSON.stringify(data) });
+      toast('Record updated.');
+    }
+    closeModal(); loadTable();
+  } catch(e) { toast(e.message, false); }
+}
+
+// close modal on overlay click
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+});
+
+// ── Views ─────────────────────────────────────────────────────────────────
+async function renderViewsPage() {
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <div class="page-title">Database Views</div>
+    <div class="page-subtitle">Read-only computed views from the database</div>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="loadView('available_vehicles', this)">Available Vehicles</button>
+      <button class="tab-btn" onclick="loadView('booking_payment_details', this)">Booking + Payment</button>
+      <button class="tab-btn" onclick="loadView('customer_revenue', this)">Customer Revenue</button>
+    </div>
+    <div class="panel">
+      <div class="table-wrap" id="view-wrap"><div class="empty">Loading…</div></div>
+    </div>
+  `;
+  loadView('available_vehicles', document.querySelector('.tab-btn'));
+}
+
+async function loadView(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('view-wrap').innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    const rows = await apiFetch(`${API}/view/${name}`);
+    document.getElementById('view-wrap').innerHTML = renderTableHTML(rows, null, false);
+  } catch(e) {
+    document.getElementById('view-wrap').innerHTML = `<p class="empty" style="color:var(--danger)">${e.message}</p>`;
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+renderDashboard();
+</script>
+</body>
+</html>
